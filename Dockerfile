@@ -1,23 +1,22 @@
 FROM quay.io/jupyter/minimal-notebook:latest
 
-# Paksa run sebagai root
 USER root
 
-# Workspace default untuk root
-ENV NOTEBOOK_DIR=/root/work
-RUN mkdir -p ${NOTEBOOK_DIR}
+# Pastikan folder kerja root ada
+RUN mkdir -p /root/work
 
-# Jalankan JupyterLab langsung (bukan start-notebook.py) supaya tidak balik ke user jovyan
-# - token='' dan password='' => tanpa auth
-# - allow_root=True => boleh jalan sebagai root
-# - port pakai $PORT (Railway), fallback 8888 (VPS)
-CMD ["bash", "-lc", "jupyter lab \
+# Bypass entrypoint bawaan (start.sh) biar nggak balik ke jovyan
+ENTRYPOINT []
+
+# Jalankan JupyterLab sebagai root, TANPA token & TANPA password
+# Railway pakai $PORT, VPS fallback 8888
+CMD ["bash", "-lc", "mkdir -p /root/work && exec jupyter lab \
   --ServerApp.ip=0.0.0.0 \
   --ServerApp.port=${PORT:-8888} \
-  --ServerApp.root_dir=${NOTEBOOK_DIR} \
+  --ServerApp.root_dir=/root/work \
   --ServerApp.allow_root=True \
-  --ServerApp.token='' \
-  --ServerApp.password='' \
+  --ServerApp.token= \
+  --ServerApp.password= \
   --ServerApp.open_browser=False \
   --ServerApp.allow_remote_access=True \
   --ServerApp.trust_xheaders=True"]
